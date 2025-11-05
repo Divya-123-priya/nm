@@ -1,0 +1,508 @@
+Perfect! Let me provide you with the complete setup instructions for Eclipse IDE instead of VSCode. Eclipse is actually better for Java/Spring Boot projects.
+Eclipse IDE Setup for Library Management System
+1. Prerequisites for Eclipse
+
+Required Software:
+
+    Eclipse IDE for Enterprise Java Developers
+
+    Java 17 or higher
+
+    Maven (comes with Eclipse)
+
+    MySQL Server
+
+    MySQL Workbench (optional)
+
+2. Create the Project in Eclipse
+Step 1: Create New Spring Boot Project
+
+    Open Eclipse
+
+    File → New → Spring Starter Project
+
+    Fill in the details:
+
+        Name: library-management-system
+
+        Group: com.library
+
+        Artifact: library-management
+
+        Package: com.library
+
+        Java Version: 17
+
+    Click Next
+
+    Select Dependencies:
+
+        Spring Web
+
+        Spring Data JPA
+
+        MySQL Driver
+
+        Spring Boot DevTools
+
+    Click Finish
+
+Step 2: Project Structure in Eclipse
+
+Eclipse will automatically create this structure:
+
+📁 library-management-system (Eclipse Project)
+├── 📁 src/main/java
+│   └── 📁 com.library
+│       └── LibraryManagementApplication.java
+├── 📁 src/main/resources
+│   ├── application.properties
+│   └── static/ & templates/
+├── 📁 src/test/java
+└── 📄 pom.xml
+
+3. Create Package Structure in Eclipse
+Method: Using Package Explorer
+
+    Right-click on src/main/java
+
+    New → Package
+
+    Enter: com.library.entity
+
+    Repeat for all packages:
+
+Create these packages:
+
+    com.library.entity
+
+    com.library.repository
+
+    com.library.service
+
+    com.library.controller
+
+In Eclipse Package Explorer, you'll see:
+
+📁 src/main/java
+└── 📁 com.library
+    ├── LibraryManagementApplication.java
+    ├── 📁 entity
+    ├── 📁 repository
+    ├── 📁 service
+    └── 📁 controller
+
+4. Create Entity Classes in Eclipse
+Create Book Entity:
+
+    Right-click on com.library.entity package
+
+    New → Class
+
+    Enter:
+
+        Name: Book
+
+        Superclass: (leave empty)
+
+        Check: "Generate comments" (optional)
+
+    Click Finish
+Add the code:
+
+package com.library.entity;
+
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "books")
+public class Book {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(nullable = false)
+    private String title;
+    
+    @Column(nullable = false)
+    private String author;
+    
+    @Column(unique = true, nullable = false)
+    private String isbn;
+    
+    private Integer publicationYear;
+    private String publisher;
+    private String genre;
+    
+    @Column(name = "total_copies")
+    private Integer totalCopies = 1;
+    
+    @Column(name = "available_copies")
+    private Integer availableCopies = 1;
+
+    // Constructors
+    public Book() {}
+    
+    public Book(String title, String author, String isbn, Integer publicationYear) {
+        this.title = title;
+        this.author = author;
+        this.isbn = isbn;
+        this.publicationYear = publicationYear;
+    }
+
+    // Getters and Setters
+    // Right-click → Source → Generate Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
+    public String getIsbn() { return isbn; }
+    public void setIsbn(String isbn) { this.isbn = isbn; }
+    public Integer getPublicationYear() { return publicationYear; }
+    public void setPublicationYear(Integer publicationYear) { this.publicationYear = publicationYear; }
+    public String getPublisher() { return publisher; }
+    public void setPublisher(String publisher) { this.publisher = publisher; }
+    public String getGenre() { return genre; }
+    public void setGenre(String genre) { this.genre = genre; }
+    public Integer getTotalCopies() { return totalCopies; }
+    public void setTotalCopies(Integer totalCopies) { this.totalCopies = totalCopies; }
+    public Integer getAvailableCopies() { return availableCopies; }
+    public void setAvailableCopies(Integer availableCopies) { this.availableCopies = availableCopies; }
+}
+
+Generate Getters/Setters Automatically:
+
+    Right-click in class editor
+
+    Source → Generate Getters and Setters
+
+    Select all fields
+
+    Click OK
+5. Create Member Entity
+
+    Right-click on com.library.entity package
+
+    New → Class
+
+    Name: Member
+
+    Click Finish
+
+    Add code:
+package com.library.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "members")
+public class Member {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
+    
+    @Column(name = "last_name", nullable = false)
+    private String lastName;
+    
+    @Column(unique = true, nullable = false)
+    private String email;
+    
+    private String phone;
+    private String address;
+    
+    @Column(name = "membership_date")
+    private LocalDate membershipDate = LocalDate.now();
+    
+    @Column(name = "is_active")
+    private Boolean isActive = true;
+
+    // Constructors, getters, setters
+    public Member() {}
+    
+    public Member(String firstName, String lastName, String email) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+    }
+    
+    // Generate getters/setters (Source → Generate Getters and Setters)
+}
+
+6. Create Repository Interfaces
+Create BookRepository:
+
+    Right-click on com.library.repository package
+
+    New → Interface
+
+    Name: BookRepository
+
+    Click Finish
+
+    Add code:
+package com.library.repository;
+
+import com.library.entity.Book;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface BookRepository extends JpaRepository<Book, Long> {
+    Optional<Book> findByIsbn(String isbn);
+    List<Book> findByTitleContainingIgnoreCase(String title);
+    List<Book> findByAuthorContainingIgnoreCase(String author);
+    List<Book> findByAvailableCopiesGreaterThan(Integer copies);
+}
+
+7. Create Service Classes
+Create BookService:
+
+    Right-click on com.library.service package
+
+    New → Class
+
+    Name: BookService
+
+    Add @Service annotation
+
+    Click Finish
+
+    Add code:
+package com.library.service;
+
+import com.library.entity.Book;
+import com.library.repository.BookRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class BookService {
+    
+    @Autowired
+    private BookRepository bookRepository;
+    
+    public List<Book> getAllBooks() {
+        return bookRepository.findAll();
+    }
+    
+    public Optional<Book> getBookById(Long id) {
+        return bookRepository.findById(id);
+    }
+    
+    public Book saveBook(Book book) {
+        return bookRepository.save(book);
+    }
+    
+    public void deleteBook(Long id) {
+        bookRepository.deleteById(id);
+    }
+    
+    public List<Book> searchBooks(String keyword) {
+        return bookRepository.findByTitleContainingIgnoreCase(keyword);
+    }
+    
+    public List<Book> getAvailableBooks() {
+        return bookRepository.findByAvailableCopiesGreaterThan(0);
+    }
+}
+
+8. Create Controller Classes
+Create BookController:
+
+    Right-click on com.library.controller package
+
+    New → Class
+
+    Name: BookController
+
+    Add annotations: @RestController, @RequestMapping
+
+    Click Finish
+
+    Add code:
+package com.library.controller;
+
+import com.library.entity.Book;
+import com.library.service.BookService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/books")
+@CrossOrigin(origins = "http://localhost:3000")
+public class BookController {
+    
+    @Autowired
+    private BookService bookService;
+    
+    @GetMapping
+    public List<Book> getAllBooks() {
+        return bookService.getAllBooks();
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<Book> getBookById(@PathVariable Long id) {
+        Optional<Book> book = bookService.getBookById(id);
+        return book.map(ResponseEntity::ok)
+                  .orElse(ResponseEntity.notFound().build());
+    }
+    
+    @PostMapping
+    public Book createBook(@RequestBody Book book) {
+        return bookService.saveBook(book);
+    }
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<Book> updateBook(@PathVariable Long id, @RequestBody Book bookDetails) {
+        Optional<Book> book = bookService.getBookById(id);
+        if (book.isPresent()) {
+            Book existingBook = book.get();
+            existingBook.setTitle(bookDetails.getTitle());
+            existingBook.setAuthor(bookDetails.getAuthor());
+            existingBook.setIsbn(bookDetails.getIsbn());
+            existingBook.setPublicationYear(bookDetails.getPublicationYear());
+            existingBook.setPublisher(bookDetails.getPublisher());
+            existingBook.setGenre(bookDetails.getGenre());
+            existingBook.setTotalCopies(bookDetails.getTotalCopies());
+            existingBook.setAvailableCopies(bookDetails.getAvailableCopies());
+            return ResponseEntity.ok(bookService.saveBook(existingBook));
+        }
+        return ResponseEntity.notFound().build();
+    }
+    
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
+        bookService.deleteBook(id);
+        return ResponseEntity.ok().build();
+    }
+    
+    @GetMapping("/search")
+    public List<Book> searchBooks(@RequestParam String keyword) {
+        return bookService.searchBooks(keyword);
+    }
+    
+    @GetMapping("/available")
+    public List<Book> getAvailableBooks() {
+        return bookService.getAvailableBooks();
+    }
+}
+
+9. Configure application.properties
+
+    Navigate to src/main/resources
+
+    Double-click application.properties
+
+    Add configuration:
+
+# Database Configuration
+spring.datasource.url=jdbc:mysql://localhost:3306/library_db
+spring.datasource.username=root
+spring.datasource.password=yourpassword
+
+# JPA Configuration
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+spring.jpa.properties.hibernate.format_sql=true
+
+# Server Configuration
+server.port=8080
+
+# CORS Configuration (for React frontend)
+spring.web.cors.allowed-origins=http://localhost:3000
+
+10. Update pom.xml
+
+Right-click pom.xml → Open With → Text Editor
+Add dependencies if missing:
+
+<dependencies>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.mysql</groupId>
+        <artifactId>mysql-connector-j</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+</dependencies>
+
+11. Run the Application in Eclipse
+
+    Right-click on the project
+
+    Run As → Spring Boot App
+
+    Check Console for:
+
+Started LibraryManagementApplication in X.XXX seconds
+
+12. Eclipse Shortcuts & Tips
+
+    Ctrl + Space: Auto-complete
+
+    Ctrl + Shift + O: Organize imports
+
+    Ctrl + Shift + F: Format code
+
+    Alt + Shift + S: Source menu (Generate getters/setters)
+
+    Right-click → Run As → Spring Boot App
+
+13. Complete Eclipse Project Structure
+
+📁 library-management-system (Eclipse Project)
+├── 📁 src/main/java
+│   └── 📁 com.library
+│       ├── LibraryManagementApplication.java
+│       ├── 📁 entity
+│       │   ├── Book.java
+│       │   ├── Member.java
+│       │   └── BorrowingRecord.java
+│       ├── 📁 repository
+│       │   ├── BookRepository.java
+│       │   ├── MemberRepository.java
+│       │   └── BorrowingRecordRepository.java
+│       ├── 📁 service
+│       │   ├── BookService.java
+│       │   ├── MemberService.java
+│       │   └── BorrowingService.java
+│       └── 📁 controller
+│           ├── BookController.java
+│           ├── MemberController.java
+│           └── BorrowingController.java
+├── 📁 src/main/resources
+│   └── application.properties
+├── 📁 src/test/java
+└── 📄 pom.xml
+
+14. Frontend Setup (Separate Project)
+
+For React frontend, create a separate project outside Eclipse, or use Eclipse with Node.js plugins.
+
+Would you like me to continue with the other classes (Member, BorrowingRecord) or help you set up the React frontend in Eclipse?
